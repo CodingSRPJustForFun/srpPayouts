@@ -96,20 +96,6 @@ public final class AppConfig {
                         .trim());
     }
 
-    public static int debugPort() {
-        try {
-            return Integer.parseInt(
-                    PROPERTIES.getProperty(
-                            "chrome.debug.port",
-                            "9222")
-                            .trim());
-        } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException(
-                    "chrome.debug.port must be a number",
-                    ex);
-        }
-    }
-
     public static String chromeWindowPosition() {
         return PROPERTIES.getProperty("chrome.window.position", "1230,2").trim();
     }

@@ -24,17 +24,13 @@ if not exist "%JAVA_HOME%\bin\java.exe" (
     exit /b 1
 )
 
-if not exist "logs" mkdir "logs"
-
-"%JAVA_HOME%\bin\java.exe" --enable-native-access=ALL-UNNAMED -Dsrp.home="%SRP_HOME:~0,-1%" -jar "target\srpPayouts-1.0-SNAPSHOT.jar" > "logs\latest-run.log" 2>&1
+"%JAVA_HOME%\bin\java.exe" --enable-native-access=ALL-UNNAMED -Dsrp.home="%SRP_HOME:~0,-1%" -jar "target\srpPayouts-1.0-SNAPSHOT.jar"
 
 set RESULT=%ERRORLEVEL%
 
-type "logs\latest-run.log"
-
 echo.
 
-if not "%RESULT%"=="0" echo The run reported an error. The log is saved at logs\latest-run.log.
+if not "%RESULT%"=="0" echo The run reported an error.
 
 pause
 exit /b %RESULT%

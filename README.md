@@ -20,4 +20,4 @@ Copy `config.properties.example` to `config.properties`. Adjust the Chrome path 
 3. Run `Build srphelper.bat`.
 4. Run `Run srphelper.bat`.
 
-The generated CSV files are written to `output`.
+The generated CSV files are written to `output`. `Run srphelper.bat` displays application output live in the console, including fitting progress every five fittings.

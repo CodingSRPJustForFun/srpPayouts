@@ -39,7 +39,10 @@ public class JaniceResultsPage {
         try{
             Thread.sleep(5000);
         } catch(Exception ex){}
-        System.out.println(driver.getCurrentUrl());
+    }
+
+    public String getCurrentURL() {
+        return driver.getCurrentUrl();
     }
 
     public void assignHullPrices(ArrayList<FitObject> allFitObjects) {
@@ -114,4 +117,3 @@ public class JaniceResultsPage {
         return allFitObjects;
     }
 }
-

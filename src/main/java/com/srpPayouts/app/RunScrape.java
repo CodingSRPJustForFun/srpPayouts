@@ -24,8 +24,6 @@ public class RunScrape {
 
     WebDriver driver;
     ChromeDriverService driverService;
-    ChromeOptions options = new ChromeOptions();
-    Process process = null;
 
     boolean useSavedJaniceURLs = AppConfig.useSavedJaniceUrls();
     boolean useSavedDoctrineFile = AppConfig.useSavedDoctrineFile(); // Use cached alliance fitting data when true.
@@ -143,48 +141,38 @@ public class RunScrape {
     }
 
     private void setupDriver() {
+        Path chrome;
         try {
-            Path chrome = locateChrome();
-            int debugPort = AppConfig.debugPort();
-            process = new ProcessBuilder(chrome.toString(), "--remote-debugging-port=" + debugPort,
-                    "--user-data-dir=" + AppConfig.browserProfileDir(),
-                    "--window-position=" + AppConfig.chromeWindowPosition(),
-                    "--window-size=" + AppConfig.chromeWindowSize(), "--force-dark-mode").start();
+            chrome = locateChrome();
         } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Could not start Chrome. Check chrome.path in config.properties or install Chrome.");
+            throw new IllegalStateException("Could not locate Chrome.", e);
         }
 
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            // e.printStackTrace();
-        }
-
-        // Setup for running remotely in Chrome
         System.setProperty("webdriver.http.factory", "jdk-http-client");
-        options.setExperimentalOption("debuggerAddress", "localhost:" + AppConfig.debugPort());
+        ChromeOptions options = new ChromeOptions();
+        options.setBinary((java.util.Objects.requireNonNull(chrome.toString())));
+        options.addArguments("--user-data-dir=" + AppConfig.browserProfileDir());
+        options.addArguments("--window-position=" + AppConfig.chromeWindowPosition());
+        options.addArguments("--window-size=" + AppConfig.chromeWindowSize());
         options.addArguments("--disable-browser-side-navigation");
         options.addArguments("--no-sandbox");
-        options.addArguments("--remote-allow-origins=*");
         options.addArguments("--disable-extensions");
         options.addArguments("--force-dark-mode");
         options.addArguments("--enable-features=WebContentsForceDark");
-        // options.addArguments("--incognito");
         WebDriverManager.chromedriver().setup();
         driverService = ChromeDriverService.createDefaultService();
-        driver = new ChromeDriver(java.util.Objects.requireNonNull(driverService), java.util.Objects.requireNonNull(options));
-        driver.manage().timeouts().pageLoadTimeout(java.util.Objects.requireNonNull(Duration.ofSeconds(20)));
+        try {
+            driver = new ChromeDriver(driverService, options);
+            driver.manage().timeouts().pageLoadTimeout(java.util.Objects.requireNonNull(Duration.ofSeconds(20)));
+        } catch (RuntimeException ex) {
+            driverService.stop();
+            driverService = null;
+            throw ex;
+        }
     }
 
-    private void stopDriver() throws IOException {
+    private void stopDriver() {
         close();
-        process.destroy();
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            // e.printStackTrace();
-        }
     }
 
     public void runScrape() throws Throwable {
@@ -244,7 +232,7 @@ public class RunScrape {
                 break;
             fittingsPage.clickNextButton();
         }
-        if (fittingsPageNumber > 100) {
+        if (fittingsPageNumber++ > 100) {
             throw new IllegalStateException(
                     "Stopped after 100 fitting-list pages. Check whether the website's Next button works.");
         }
@@ -317,6 +305,8 @@ public class RunScrape {
             System.out.println("Using configured saved Janice " + priceType + " URL.");
             JaniceResultsPage resultsPage = new JaniceResultsPage(driver, savedUrl);
             resultsPage.waitPageLoaded();
+            System.out.println("");
+            System.out.println(priceType + " URL - " + resultsPage.getCurrentURL());
             return resultsPage;
         }
         for (int attempt = 1; attempt <= 3; attempt++) {
@@ -327,6 +317,8 @@ public class RunScrape {
                 homePage.clickSubmit();
                 JaniceResultsPage resultsPage = new JaniceResultsPage(driver, "");
                 resultsPage.waitPageLoaded();
+                System.out.println(priceType + " URL - " + resultsPage.getCurrentURL());
+                System.out.println("");
                 return resultsPage;
             } catch (Exception ex) {
                 System.err.println(
@@ -382,32 +374,25 @@ public class RunScrape {
     }
 
     public void close() {
+        WebDriver activeDriver = driver;
+        driver = null;
         try {
-            if (driver != null) {
-                driver.quit();
-                driver = null;
+            if (activeDriver != null) {
+                activeDriver.quit();
             }
         } catch (Exception ex) {
             System.err.println("Warning: could not close WebDriver cleanly: " + ex.getMessage());
-        } finally {
-            if (driver != null)
-                driver = null;
         }
+
+        ChromeDriverService activeDriverService = driverService;
+        driverService = null;
         try {
-            if (driverService != null) {
-                driverService.stop();
-                driverService = null;
+            if (activeDriverService != null) {
+                activeDriverService.stop();
             }
         } catch (Exception ex) {
             System.err.println("Warning: could not stop ChromeDriver service cleanly: " + ex.getMessage());
-        } finally {
-            driverService = null;
         }
-        try {
-            if (process != null && process.isAlive())
-                process.destroy();
-        } catch (Exception ex) {
-            System.err.println("Warning: could not close Chrome process cleanly: " + ex.getMessage());
-        }
+
     }
 }

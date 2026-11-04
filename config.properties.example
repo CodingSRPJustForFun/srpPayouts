@@ -6,7 +6,6 @@ browser.profile.dir=ChromeProfile
 
 # Leave blank to search common Windows Chrome installation folders.
 chrome.path=
-chrome.debug.port=9222
 chrome.window.position=1230,2
 chrome.window.size=1330,1390
 
