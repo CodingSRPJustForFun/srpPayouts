@@ -84,8 +84,10 @@ public class CSVCode {
 
             csvWriter.append(String.valueOf(fixedFitObject.getTotalPayout100()));
             csvWriter.append(",");
+            csvWriter.append(String.valueOf((long) (fixedFitObject.getTotalPayout100() * 1.05)));
+            csvWriter.append(",");
             csvWriter.append(String.valueOf((long) (fixedFitObject.getTotalPayout100() * 1.1)));
-            String updateSpacer = ",,,,";
+            String updateSpacer = ",,,";
             if (lineCount == 1) {
                 csvWriter.append(updateSpacer);
                 csvWriter.append("Updated");
