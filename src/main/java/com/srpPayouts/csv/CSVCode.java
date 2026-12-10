@@ -14,12 +14,12 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 
 public class CSVCode {
 
@@ -63,24 +63,13 @@ public class CSVCode {
 
         csvWriter.append("Full Payout");
         csvWriter.append(",");
+        csvWriter.append("Full Payout + 5%");
+        csvWriter.append(",");
         csvWriter.append("Full Payout + 10%");
         csvWriter.append(",");
         csvWriter.append("75% Payout");
         csvWriter.append(",");
-        csvWriter.append("75% Payout + 10%");
-        csvWriter.append(",");
         csvWriter.append("Days since last change");
-
-        //csvWriter.append(",");
-        //csvWriter.append("-25% Payout");
-        //csvWriter.append(",");
-        //csvWriter.append("-50% Payout");
-        //csvWriter.append(",");
-        //csvWriter.append("Hull Price");
-        //csvWriter.append(",");
-        //csvWriter.append("Modules Price");
-        //csvWriter.append(",");
-        //csvWriter.append("Insurance");
         csvWriter.append("\n");
 
         int lineCount = 1;
@@ -94,37 +83,21 @@ public class CSVCode {
             csvWriter.append(",");
 
             csvWriter.append(String.valueOf(fixedFitObject.getTotalPayout100()));
-            //if (fixedFitObject.getShipType().equals("Amulet Pod")) {
-                csvWriter.append(",");
-                csvWriter.append(String.valueOf(fixedFitObject.getTotalPayout110()));
-                //csvWriter.append(String.valueOf(fixedFitObject.getTotalPayout75()));
-                //csvWriter.append(",");
-                //csvWriter.append(String.valueOf(fixedFitObject.getTotalPayout50()));
-            //}
+            csvWriter.append(",");
+            csvWriter.append(String.valueOf((long) (fixedFitObject.getTotalPayout100() * 1.1)));
             String updateSpacer = ",,,,";
             if (lineCount == 1) {
                 csvWriter.append(updateSpacer);
                 csvWriter.append("Updated");
             }
             if (lineCount == 2) {
-                String[] suffixes =
-                        //    0     1     2     3     4     5     6     7     8     9
-                        {"th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th",
-                                //    10    11    12    13    14    15    16    17    18    19
-                                "th", "th", "th", "th", "th", "th", "th", "th", "th", "th",
-                                //    20    21    22    23    24    25    26    27    28    29
-                                "th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th",
-                                //    30    31
-                                "th", "st"};
-                DateFormat dateFormat1 = new SimpleDateFormat("d");
-                DateFormat dateFormat2 = new SimpleDateFormat("MMMMM");
-                Date date = new Date();
-                int day = Integer.parseInt(dateFormat1.format(date));
-                String dayStr = day + suffixes[day];
-                String monStr = dateFormat2.format(date);
-                //System.out.println(dayStr + " " + monStr);
+                LocalDate today = LocalDate.now();
+                int day = today.getDayOfMonth();
+                String month = today.format(
+                        DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
+
                 csvWriter.append(updateSpacer);
-                csvWriter.append(dayStr + " " + monStr);
+                csvWriter.append(day + ordinalSuffix(day) + " " + month);
             }
             lineCount++;
             csvWriter.append("\n");
@@ -135,6 +108,7 @@ public class CSVCode {
         for(FitObject fitObject : allFitObjects){
             if(fitObject.getPrintEntry() == true) {
                 if(!fitObject.getShipClass().equals("Capital")){
+                    long totalPayout100 = fitObject.getTotalPayout100();
                     csvWriter.append(fitObject.getShipType());
                     csvWriter.append(",");
                     csvWriter.append("=HYPERLINK(\"" + fitObject.getFittingURL() + "\";\"" + fitObject.getDoctrineName() + "\")"); //=HYPERLINK("https://zero.the-initiative.rocks/fittings/fit/154/";"Krueger")
@@ -143,23 +117,16 @@ public class CSVCode {
                     csvWriter.append(",");
                     csvWriter.append(String.valueOf(fitObject.getPayoutRate()));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout100()));
+                    csvWriter.append(String.valueOf(totalPayout100));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout110()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 1.05)));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout75()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 1.1)));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout85()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 0.75)));
                     csvWriter.append(",");
                     csvWriter.append(fitObject.getLastUpdatedDays());
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getTotalPayout50()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getHullPrice()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getModulesTotalPrice()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getInsurancePayout()));
+
                     csvWriter.append("\n");
                     if(fitObject.getHullPrice() < 1){
                         System.out.println("WARNING: Found zero value hull - " + fitObject.getShipType());
@@ -176,6 +143,7 @@ public class CSVCode {
         for(FitObject fitObject : allFitObjects) {
             if (fitObject.getPrintEntry() == true) {
                 if (fitObject.getShipClass().equals("Capital")) {
+                    long totalPayout100 = fitObject.getTotalPayout100();
                     if (fitObject.getHullPrice() == 0) {
                         csvWriter.append(fitObject.getShipType() + " (No hull / fitting notes)");
                     } else {
@@ -188,47 +156,29 @@ public class CSVCode {
                     csvWriter.append(",");
                     csvWriter.append(String.valueOf(fitObject.getPayoutRate()));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout100()));
+                    csvWriter.append(String.valueOf(totalPayout100));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout110()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 1.05)));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout75()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 1.1)));
                     csvWriter.append(",");
-                    csvWriter.append(String.valueOf(fitObject.getTotalPayout85()));
+                    csvWriter.append(String.valueOf((long) (totalPayout100 * 0.75)));
                     csvWriter.append(",");
                     csvWriter.append(fitObject.getLastUpdatedDays());
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getTotalPayout50()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getHullPrice()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getModulesTotalPrice()));
-                    //csvWriter.append(",");
-                    //csvWriter.append(String.valueOf(fitObject.getInsurancePayout()));
+
                     String updateSpacer = ",,";
                     if (lineCount == 1) {
                         csvWriter.append(updateSpacer);
                         csvWriter.append("Updated");
                     }
                     if (lineCount == 2) {
-                        String[] suffixes =
-                                //    0     1     2     3     4     5     6     7     8     9
-                                {"th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th",
-                                        //    10    11    12    13    14    15    16    17    18    19
-                                        "th", "th", "th", "th", "th", "th", "th", "th", "th", "th",
-                                        //    20    21    22    23    24    25    26    27    28    29
-                                        "th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th",
-                                        //    30    31
-                                        "th", "st"};
-                        DateFormat dateFormat1 = new SimpleDateFormat("d");
-                        DateFormat dateFormat2 = new SimpleDateFormat("MMMMM");
-                        Date date = new Date();
-                        int day = Integer.parseInt(dateFormat1.format(date));
-                        String dayStr = day + suffixes[day];
-                        String monStr = dateFormat2.format(date);
-                        //System.out.println(dayStr + " " + monStr);
+                        LocalDate today = LocalDate.now();
+                        int day = today.getDayOfMonth();
+                        String month = today.format(
+                                DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
+
                         csvWriter.append(updateSpacer);
-                        csvWriter.append(dayStr + " " + monStr);
+                        csvWriter.append(day + ordinalSuffix(day) + " " + month);
                     }
                     lineCount++;
                     csvWriter.append("\n");
@@ -240,6 +190,20 @@ public class CSVCode {
         }
         csvWriter.flush();
         csvWriter.close();
+    }
+
+    private static String ordinalSuffix(int day) {
+        int lastTwoDigits = day % 100;
+        if (lastTwoDigits >= 11 && lastTwoDigits <= 13) {
+            return "th";
+        }
+
+        return switch (day % 10) {
+            case 1 -> "st";
+            case 2 -> "nd";
+            case 3 -> "rd";
+            default -> "th";
+        };
     }
 
     public static ArrayList<FitObject> assignTypeId(ArrayList<FitObject> allFitObjects, String typeCsvFileName) throws IOException, CsvException {

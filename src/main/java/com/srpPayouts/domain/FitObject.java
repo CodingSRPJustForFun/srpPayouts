@@ -15,10 +15,7 @@ public class FitObject {
     private long insurancePayout;
     private ArrayList<ModuleObject> modules;
     private long modulesTotalPrice;
-    private long totalPayout110;
     private long totalPayout100;
-    private long totalPayout75;
-    private long totalPayout85;
     private long totalPayout50;
     private long totalPayout40;
     private String typeId;
@@ -44,18 +41,8 @@ public class FitObject {
     public void setModules(ArrayList<ModuleObject> modules) { this.modules = modules; }
     public long getModulesTotalPrice() { return modulesTotalPrice; }
     public void setModulesTotalPrice(long modulesTotalPrice) { this.modulesTotalPrice = modulesTotalPrice; }
-    public long getTotalPayout110() { return totalPayout110; }
-    public void setTotalPayout110(long totalPayout110) { this.totalPayout110 = totalPayout110; }
     public long getTotalPayout100() { return totalPayout100; }
     public void setTotalPayout100(long totalPayout100) { this.totalPayout100 = totalPayout100; }
-    public long getTotalPayout75() { return totalPayout75; }
-    public void setTotalPayout75(long totalPayout75) { this.totalPayout75 = totalPayout75; }
-    public long getTotalPayout85() { return totalPayout85; }
-    public void setTotalPayout85(long totalPayout85) { this.totalPayout85 = totalPayout85; }
-    public long getTotalPayout50() { return totalPayout50; }
-    public void setTotalPayout50(long totalPayout50) { this.totalPayout50 = totalPayout50; }
-    public long getTotalPayout40() { return totalPayout40; }
-    public void setTotalPayout40(long totalPayout40) { this.totalPayout40 = totalPayout40; }
     public String getTypeId() { return typeId; }
     public void setTypeId(String typeId) { this.typeId = typeId; }
     public Boolean getPrintEntry() { return printEntry; }
@@ -84,10 +71,7 @@ public class FitObject {
         return hullPrice == fitObject.hullPrice
                 && insurancePayout == fitObject.insurancePayout
                 && modulesTotalPrice == fitObject.modulesTotalPrice
-                && totalPayout110 == fitObject.totalPayout110
                 && totalPayout100 == fitObject.totalPayout100
-                && totalPayout75 == fitObject.totalPayout75
-                && totalPayout85 == fitObject.totalPayout85
                 && totalPayout50 == fitObject.totalPayout50
                 && totalPayout40 == fitObject.totalPayout40
                 && payoutRate == fitObject.payoutRate
@@ -106,9 +90,8 @@ public class FitObject {
     @Override
     public int hashCode() {
         return Objects.hash(doctrineName, shipType, description, fittingURL, hullPrice,
-                insurancePayout, modules, modulesTotalPrice, totalPayout110,
-                totalPayout100, totalPayout75, totalPayout85, totalPayout50,
-                totalPayout40, typeId, printEntry, shipClass, payoutRate,
+                insurancePayout, modules, modulesTotalPrice, totalPayout100,
+                totalPayout50, totalPayout40, typeId, printEntry, shipClass, payoutRate,
                 lastUpdated, lastUpdatedDays);
     }
 
@@ -118,8 +101,7 @@ public class FitObject {
                 + ", description=" + description + ", fittingURL=" + fittingURL
                 + ", hullPrice=" + hullPrice + ", insurancePayout=" + insurancePayout
                 + ", modules=" + modules + ", modulesTotalPrice=" + modulesTotalPrice
-                + ", totalPayout110=" + totalPayout110 + ", totalPayout100=" + totalPayout100
-                + ", totalPayout75=" + totalPayout75 + ", totalPayout85=" + totalPayout85
+                + ", totalPayout100=" + totalPayout100
                 + ", totalPayout50=" + totalPayout50 + ", totalPayout40=" + totalPayout40
                 + ", typeId=" + typeId + ", printEntry=" + printEntry + ", shipClass="
                 + shipClass + ", payoutRate=" + payoutRate + ", lastUpdated=" + lastUpdated
@@ -150,17 +132,7 @@ public class FitObject {
                 long totalPayout100 = (fitObject.getHullPrice() + fitObject.getModulesTotalPrice() - fitObject.getInsurancePayout());
                 double payOutAdjust = totalPayout100 * (fitObject.getPayoutRate() / 100.0);
                 totalPayout100 = (long) payOutAdjust;
-                long totalPayout110 = (long) (totalPayout100 * 1.1);
-                long totalPayout75 = (long) (totalPayout100 * 0.75);
-                long totalPayout85 = (long) (totalPayout100 * 0.85);
-                long totalPayout50 = (long) (totalPayout100 * 0.5);
-                long totalPayout40 = (long) (totalPayout100 * 0.4);
-                fitObject.setTotalPayout110(totalPayout110);
                 fitObject.setTotalPayout100(totalPayout100);
-                fitObject.setTotalPayout75(totalPayout75);
-                fitObject.setTotalPayout85(totalPayout85);
-                fitObject.setTotalPayout50(totalPayout50);
-                fitObject.setTotalPayout40(totalPayout40);
             }
         }
         return allFitObjects;
@@ -193,9 +165,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         double adjustPayout = 50000000 * fitObject.getPayoutRate() / 100.0;
-        double adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 
         fitObject = new FitObject();
@@ -204,9 +174,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         adjustPayout = 55000000 * fitObject.getPayoutRate() / 100.0;
-        adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 
         fitObject = new FitObject();
@@ -215,9 +183,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         adjustPayout = 20000000 * fitObject.getPayoutRate() / 100.0;
-        adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 
         fitObject = new FitObject();
@@ -226,9 +192,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         adjustPayout = 45000000 * fitObject.getPayoutRate() / 100.0;
-        adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 
 /*
@@ -238,9 +202,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         adjustPayout = 170000000 * fitObject.getPayoutRate() / 100.0;
-        adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 
         fitObject = new FitObject();
@@ -249,9 +211,7 @@ public class FitObject {
         fitObject.setShipClass("");
         fitObject.setPayoutRate(100);
         adjustPayout = 200000000 * fitObject.getPayoutRate() / 100.0;
-        adjustPayout110 = adjustPayout * 1.1;
         fitObject.setTotalPayout100((long)adjustPayout);
-        fitObject.setTotalPayout110((long)adjustPayout110);
         fixedFitObjects.add(fitObject);
 */
 

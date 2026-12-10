@@ -219,6 +219,8 @@ public class FittingsPage {
             case "875":
             case "890":
             case "904":
+            case "907":
+            case "908":
                 shipClass = "Logi";
                 break;
 
@@ -617,6 +619,10 @@ public class FittingsPage {
             case "661":
             case "720":
             case "805":
+            case "906":
+            case "909":
+            case "910":
+            case "911":
                 shipClass = "Battleship";
                 break;
 
